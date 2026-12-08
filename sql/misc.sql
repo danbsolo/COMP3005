@@ -1,5 +1,7 @@
 SELECT * FROM Member;
 
+SELECT * FROM HealthHistory;
+
 SELECT * FROM GroupClass;
 
 SELECT * FROM GroupClassRegistration;
@@ -10,4 +12,4 @@ SELECT * FROM TrainerAvailability;
 
 SELECT * FROM Room;
 
-SELECT * FROM AssignedRoom;
+SELECT * FROM GroupClassAssignee;
