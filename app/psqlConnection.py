@@ -1,4 +1,5 @@
 import psycopg2
+from psycopg2.extras import execute_values
 import json
 from  datetime import datetime, timezone, date, time
 
@@ -22,86 +23,11 @@ class PSQL_Connection:
         self.cur = self.conn.cursor()
 
 
-    # Print each result line by line for simple viewing
-    def printResultsLineByLine(self):
-        while result := self.cur.fetchone():
-            print(result)
-
-    def getAllMembers(self):
-        self.cur.execute("SELECT * FROM Member")
-        self.printResultsLineByLine()
-
-    def getMemberID(self, email):
-        self.cur.execute("SELECT memberID FROM Member WHERE email = %s", (email,))
-        if memberIDTuple := self.cur.fetchone():
-            return memberIDTuple[0]
-        # else, return None
-
-    def getAllHealthHistory(self):
-        self.cur.execute("SELECT * FROM HealthHistory")
-        self.printResultsLineByLine()            
-
-    def userRegistration(self, dateOfBirth, gender, email, targetWeight, height):
-        self.cur.execute("INSERT INTO Member (dateOfBirth, gender, email, targetWeight, height) \
-                          VALUES (%s, %s, %s, %s, %s)",
-                          (dateOfBirth, gender, email, targetWeight, height))
-
-    def profileManagementTargetWeight(self, email, targetWeight):
-        self.cur.execute("UPDATE Member SET targetWeight = %s WHERE email = %s", (targetWeight, email))
-
-    def profileManagementHealthMetric(self, email, weight, heartRate):
-        self.cur.execute("SELECT memberID FROM Member WHERE email = %s", (email,))
-
-        if memberID := self.cur.fetchone()[0]:
-            self.cur.execute("INSERT INTO HealthHistory (memberID, weight, heartRate) \
-                            VALUES (%s, %s, %s)",
-                            (memberID, weight, heartRate))
-
-    # TODO: Make this better coded so it only needs to call INSERT once
-    # And probably coalesce with profileManagementHealthMetric code
-    def healthHistoryMultiple(self, email, historyList):
-        # historyList: [(weight, heartRate, timeOfSubmission), ...]
-        if memberID := self.getMemberID(email):
-            for item in historyList:
-                self.cur.execute("INSERT INTO HealthHistory (memberID, weight, heartRate, timeOfSubmission) \
-                                VALUES (%s, %s, %s, %s)",
-                                (memberID, item[0], item[1], item[2]))
-
-    def groupClassRegistration(self, email, groupClassID):
-        memberID = self.getMemberID(email)
+    def userRegistration(self, name, dateOfBirth, gender, email, targetWeight, height):
+        self.cur.execute("INSERT INTO Member (name, dateOfBirth, gender, email, targetWeight, height) \
+                          VALUES (%s, %s, %s, %s, %s, %s)",
+                          (name, dateOfBirth, gender, email, targetWeight, height))
         
-        # Then check if time slots permit with your current classes
-        self.cur.execute(
-            """
-            SELECT gcOLD.groupClassID
-            FROM GroupClassRegistration r
-            JOIN GroupClass gcOLD ON gcOLD.groupClassID = r.groupClassID
-            JOIN GroupClass gcNEW ON gcNEW.groupClassID = %s
-            WHERE r.memberID = %s
-            AND gcOLD.dayOfWeek = gcNEW.dayOfWeek
-            AND gcOLD.startDate <= gcNEW.endDate
-            AND gcNEW.startDate <= gcOLD.endDate
-            AND gcOLD.startTime <  gcNEW.endTime
-            AND gcNEW.startTime <  gcOLD.endTime
-            LIMIT 1
-            """,
-            (groupClassID, memberID),
-        )
-        conflict = self.cur.fetchone()
-
-        if conflict is not None:
-            if conflict[0] == groupClassID:
-                return False, "You are already registered for this class."
-            return False, f"This class overlaps with class {conflict[0]}, which you are already registered for."
-        try:
-            self.cur.execute(
-                "INSERT INTO GroupClassRegistration (memberID, groupClassID) VALUES (%s, %s)",
-                (memberID, groupClassID),
-            )
-        except psycopg2.errors.RaiseException as errorMessage:
-            return False, errorMessage.diag.message_primary
-
-        return True, "Registered successfully."
 
     # NOTE: Names are assumed to be unique, even if that isn't a constraint in the database
     def memberLookup(self, name):
@@ -205,6 +131,11 @@ class PSQL_Connection:
         self.conn.close()
 
 
+def getCreds():
+    with open("creds.json", "r") as f:
+        creds = json.load(f)
+    return creds["HOST"], creds["DATABASE"], creds["USER"], creds["PASSWORD"], creds["PORT"]
+
 
 if __name__ == "__main__":
     with open("creds.json", "r") as f:
@@ -212,25 +143,11 @@ if __name__ == "__main__":
 
     psql = PSQL_Connection(creds["HOST"], creds["DATABASE"], creds["USER"], creds["PASSWORD"], creds["PORT"])
 
-    #psql.userRegistration(datetime.now(), False, "dwa@gmail.com", 150, 180, 140)
-    
-    #psql.getAllMembers()
-    #psql.profileManagementTargetWeight("dwa@gmail.com", 250)
-    #psql.getAllMembers()
 
-    #psql.getAllHealthHistory()
-    #psql.profileManagementHealthMetric("dwa@gmail.com", 200, 120)
-    #psql.getAllHealthHistory()
-
-    # psql.getAllHealthHistory()
-    # psql.healthHistoryMultiple("dwa@gmail.com", [
-    #     (125, 140, datetime(2026, 12, 8, 9, 30, tzinfo=timezone.utc)),
-    #     (123, 145, datetime(2026, 12, 8, 17, 45, tzinfo=timezone.utc)),
-    # ])
-    # psql.getAllHealthHistory()
     
-    #result = psql.groupClassRegistration("dwa@gmail.com", 1)
-    #print(result[0], result[1], sep="\n")
+
+
+    
 
     #result = psql.memberLookup("jake laravia")
     #print(result)

@@ -36,7 +36,7 @@ CREATE TABLE GroupClass (
 	startTime TIME NOT NULL,
 	endTime TIME NOT NULL,
 	dayOfWeek INT NOT NULL CHECK (dayOfWeek BETWEEN 0 AND 6), -- NOTE: 0 is Sunday
-	maxCapacity INT
+	maxCapacity INT NOT NULL
 );
 
 CREATE TABLE GroupClassRegistration (
@@ -67,11 +67,13 @@ Create Table Room (
 	roomID INT PRIMARY KEY
 );
 
-Create Table AssignedRoom (
+Create Table GroupClassAssignees (
 	roomID INT,
 	groupClassID INT UNIQUE,
+	trainerID INT,
 	foreign key (roomID) references Room (roomID),
-	foreign key (groupClassID) references GroupClass (groupClassID)
+	foreign key (groupClassID) references GroupClass (groupClassID),
+	foreign key (trainerID) references Trainer (trainerID)
 );
 
 
@@ -100,16 +102,13 @@ BEGIN
     WHERE groupClassID = NEW.groupClassID
     FOR NO KEY UPDATE;
 
-    -- NULL maxCapacity = unlimited
-    IF cap IS NOT NULL THEN
-        SELECT COUNT(*) INTO current_count
-        FROM GroupClassRegistration
-        WHERE groupClassID = NEW.groupClassID;
+	SELECT COUNT(*) INTO current_count
+	FROM GroupClassRegistration
+	WHERE groupClassID = NEW.groupClassID;
 
-        IF current_count >= cap THEN
-            RAISE EXCEPTION 'Class % is full (% of % spots taken)',
-                NEW.groupClassID, current_count, cap;
-        END IF;
+	IF current_count >= cap THEN
+		RAISE EXCEPTION 'Class % is full (% of % spots taken)',
+			NEW.groupClassID, current_count, cap;
     END IF;
 
     RETURN NEW;
