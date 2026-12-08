@@ -67,14 +67,14 @@ if __name__ == "__main__":
     trnr = Trainer(*getCreds(), 1)
 
     # 5. Member Lookup
-    result = trnr.memberLookup("jake laravia")
-    print(result)
+    #result = trnr.memberLookup("jake laravia")
+    #print(result)
 
     # 6. Set Availability
-    result = psql.setAvailability(1,
-                         date.fromisoformat("2026-01-01"), date.fromisoformat("2027-12-31"),
-                         time.fromisoformat("18:00"), time.fromisoformat("20:00"), 3)
-    print(result[0], result[1], sep="\n")
+    # result = trnr.setAvailability(1,
+    #                      date.fromisoformat("2026-01-01"), date.fromisoformat("2027-12-31"),
+    #                      time.fromisoformat("18:59"), time.fromisoformat("20:00"), 4)
+    # print(result[0], result[1], sep="\n")
 
     ###
     trnr.close()

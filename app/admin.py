@@ -25,7 +25,7 @@ class Administrator(PSQL_Connection):
             return False, f"Room {roomID} is already booked by class {conflict[0]} at that time."
 
         self.cur.execute(
-            "INSERT INTO GroupClassAssignee (roomID, groupClassID, trainerID) VALUES (%s, %s)",
+            "INSERT INTO GroupClassAssignee (roomID, groupClassID, trainerID) VALUES (%s, %s, %s)",
             (roomID, groupClassID, trainerID),
         )
         return True, "Room assigned."
@@ -46,13 +46,16 @@ if __name__ == "__main__":
     admn = Administrator(*getCreds())
 
     # 7. Room Booking
-    admn.assignRoomTrainerToGroupClass(100, 1, 1)
-    admn.assignRoomTrainerToGroupClass(100, 2, 1)
-    admn.assignRoomTrainerToGroupClass(100, 3, 1)
-
+    # result = admn.assignRoomTrainerToGroupClass(100, 3, 1)
+    # print(result[0], result[1], sep="\n")
+    #result = admn.assignRoomTrainerToGroupClass(300, 3, 1)
+    #print(result[0], result[1], sep="\n")
+    
     # 8. Class Management
-    result = admn.assignRoomTrainerToGroupClass(100, 3, 1)
-    print(result[0], result[1], sep="\n")
+    #admn.createGroupClass(date(2040, 1, 4), date(2041, 3, 26), time(18, 0), time(19, 0), 1, 20)
+    
+    #result = admn.assignRoomTrainerToGroupClass(200, 6, 2)
+    #print(result[0], result[1], sep="\n")
 
     ###
     admn.close()

@@ -1,6 +1,6 @@
 # COMP 3005 Final
 
-[Click here for the video demonstration (NOT CREATED YET).]()
+[Click here for the video demonstration.](https://drive.google.com/file/d/1fhq5MrIzSnhJ_3uGoUUIRWN9Rc5ny2pt/view?usp=sharing)
 
 Requires the psycopg2 library. Install with `pip install psycopg2`.
 

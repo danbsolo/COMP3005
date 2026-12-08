@@ -63,27 +63,34 @@ class Member(PSQL_Connection):
 
 
 if __name__ == "__main__":
-    noAccount = PSQL_Connection(*getCreds())
+    #noAccount = PSQL_Connection(*getCreds())
 
     # 1. User Registration
-    noAccount.userRegistration("Gabe Vincent", datetime.now(), False, "kek@gmail.com", 150, 180, 140)
+    #noAccount.userRegistration("Gabe Vincent", datetime.now(), False, "kek@gmail.com", 150, 180)
+    #noAccount.close()
 
     ###
     mmbr = Member(*getCreds(), "dwa@gmail.com")
 
     # 2. Profile Management
-    mmbr.setTargetWeight(250)
-    mmbr.appendHealthMetric(200, 120)
+    #mmbr.setTargetWeight(400)
+    #mmbr.appendHealthMetric(200, 120)
 
     # 3. Health History
-    mmbr.appendHealthMetricMultiple([
-        (125, 140, datetime(2026, 12, 8, 9, 30, tzinfo=timezone.utc)),
-        (123, 145, datetime(2026, 12, 8, 17, 45, tzinfo=timezone.utc)),
-    ])
+    # mmbr.appendHealthMetricMultiple([
+    #     (125, 140, datetime(2026, 12, 8, 9, 30, tzinfo=timezone.utc)),
+    #     (123, 145, datetime(2026, 12, 8, 17, 45, tzinfo=timezone.utc)),
+    # ])
 
     # 4. Group Class Registration
-    result = mmbr.registerForGroupClass(1)
-    print(result[0], result[1], sep="\n")
+    #result = mmbr.registerForGroupClass(1)
+    #print(result[0], result[1], sep="\n")
+
+    #result = mmbr.registerForGroupClass(2)
+    #print(result[0], result[1], sep="\n")
+
+    #result = mmbr.registerForGroupClass(3)
+    #print(result[0], result[1], sep="\n")
 
     ###
     mmbr.close()

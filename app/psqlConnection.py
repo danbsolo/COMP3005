@@ -5,8 +5,6 @@ from  datetime import datetime, timezone, date, time
 # NOTE: Assumptions
 ## In general, this code assumes the appropriate IDs exist, such memberID, groupClassID, etc.
 
-# TODO: Separate functions by class
-
 class PSQL_Connection:
     def __init__(self, host, database, user, password, port):
         # Connect Python to the local postgresql server
@@ -43,7 +41,8 @@ if __name__ == "__main__":
     psql = PSQL_Connection(*getCreds())
     
     psql.cur.execute("SELECT * FROM Member;")
-    print(psql.cur.fetchone())
+    for row in psql.cur.fetchall():
+        print(row)
 
     psql.close()
     
